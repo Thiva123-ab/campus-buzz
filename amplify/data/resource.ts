@@ -7,19 +7,35 @@ const schema = a.schema({
       description: a.string(),
       location: a.string(),
       date: a.date(),
+      time: a.string(),
+      category: a.string(),
+      capacity: a.integer(),
       imagePath: a.string(),
     })
     .authorization((allow) => [
       allow.owner(),
       allow.authenticated().to(["read"]),
+      allow.group("ADMINS").to(["read", "delete"]),
     ]),
   Attendance: a
-    .model({
-      eventId: a.id().required(),
-    })
+    .model({ eventId: a.id().required(), name: a.string() })
     .authorization((allow) => [
       allow.owner(),
       allow.authenticated().to(["read"]),
+    ]),
+  Comment: a
+    .model({ eventId: a.id().required(), name: a.string(), text: a.string().required() })
+    .authorization((allow) => [
+      allow.owner(),
+      allow.authenticated().to(["read"]),
+      allow.group("ADMINS").to(["delete"]),
+    ]),
+  Approval: a
+    .model({ eventId: a.id().required() })
+    .identifier(["eventId"])
+    .authorization((allow) => [
+      allow.authenticated().to(["read"]),
+      allow.group("ADMINS"),
     ]),
 });
 
